@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de pérdidas por suciedad en paneles solares | Euskania</title>
+<meta name="description" content="Descubre cuánto dinero pierdes cada año por la suciedad en tus paneles solares y cuánto tardarías en recuperar la inversión en una limpieza profesional." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<style>
+  /* ============================================================
+     TOKENS — dark (default) + light overrides
+     ============================================================ */
+  :root{
+    --bg:            #0A0A0B;
+    --surface:       #141416;
+    --surface-2:     #1C1C1F;
+    --border:        rgba(255,255,255,0.08);
+    --text:          #EDEDEF;
+    --text-muted:    #9B9BA1;
+    --accent:        #F5B417;
+    --accent-contrast:#0A0A0B;
+    --danger:        #F16A6A;
+    --success:       #4ADE80;
+
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --container-w: 1100px;
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  :root[data-theme="light"]{
+    --bg:            #FFFFFF;
+    --surface:       #F7F7F8;
+    --surface-2:     #EFEFF1;
+    --border:        rgba(0,0,0,0.08);
+    --text:          #1A1A1E;
+    --text-muted:    #6B6B72;
+    --danger:        #E14F4F;
+    --success:       #1FA35A;
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.6) inset, 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Poppins', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:background .2s ease, color .2s ease;
+  }
+  a{ color:inherit; text-decoration:none; }
+  .container{ max-width:var(--container-w); margin:0 auto; padding:0 20px; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,h2,h3,p{ margin:0; }
+
+  /* ============================================================
+     HEADER / NAV
+     ============================================================ */
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px; position:relative; gap:16px;
+  }
+  .logo-wrap{
+    display:inline-flex; align-items:center; padding:4px 8px;
+    background:rgba(255,255,255,0.92); border-radius:8px; flex-shrink:0;
+  }
+  .logo{ height:28px; display:block; }
+  .logo.logo-footer{ height:24px; opacity:.75; }
+
+  .nav{
+    display:none;
+    position:absolute; top:100%; left:0; right:0;
+    flex-direction:column; gap:4px;
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:12px 20px 20px;
+  }
+  .nav.open{ display:flex; }
+  .nav-link{
+    color:var(--text-muted); font-size:14px; font-weight:500;
+    padding:10px 4px; border-bottom:2px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .nav-link:hover{ color:var(--text); }
+  .nav-link.active{ color:var(--accent); border-bottom-color:var(--accent); }
+
+  .header-actions{ display:flex; align-items:center; gap:10px; }
+
+  .theme-toggle, .burger{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:var(--radius-md);
+    background:var(--surface-2); border:1px solid var(--border);
+    color:var(--text-muted); cursor:pointer;
+  }
+  .theme-toggle svg, .burger svg{ width:18px; height:18px; }
+  .burger{ flex-direction:column; gap:4px; }
+  .burger span{ display:block; width:16px; height:2px; background:var(--text-muted); border-radius:2px; }
+
+  .nav-cta{ display:none; }
+
+  @media (min-width:768px){
+    .nav{
+      display:flex !important; position:static; flex-direction:row;
+      align-items:center; background:none; border:none; padding:0; gap:24px;
+    }
+    .burger{ display:none; }
+    .nav-cta{
+      display:inline-flex; align-items:center; justify-content:center;
+      background:var(--accent); color:var(--accent-contrast);
+      font-weight:600; font-size:13px; padding:9px 16px;
+      border-radius:var(--radius-md); margin-left:4px;
+      transition:filter .15s ease, transform .15s ease;
+    }
+    .nav-cta:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  }
+
+  /* ============================================================
+     GENERIC BUTTONS
+     ============================================================ */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:8px; font-family:inherit; font-weight:600; font-size:14px;
+    border-radius:var(--radius-md); border:1px solid transparent;
+    padding:12px 20px; cursor:pointer; transition:filter .15s ease, transform .15s ease;
+  }
+  .btn-accent{ background:var(--accent); color:var(--accent-contrast); }
+  .btn-accent:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .btn-block{ width:100%; }
+  .btn-outline{ background:transparent; border-color:var(--border); color:var(--text); }
+  .btn-outline:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ============================================================
+     HERO / SECTION HEADINGS
+     ============================================================ */
+  .calc-hero{ padding:48px 20px 8px; text-align:center; }
+  .calc-hero h1{ font-size:28px; font-weight:700; letter-spacing:-0.02em; }
+  .calc-hero .subtitle{
+    display:block; margin:12px auto 0; max-width:640px;
+    color:var(--text-muted); font-size:15px; line-height:1.6;
+  }
+  @media (min-width:768px){
+    .calc-hero h1{ font-size:36px; }
+    .calc-hero .subtitle{ font-size:16px; }
+  }
+
+  /* ============================================================
+     CALCULATOR LAYOUT
+     ============================================================ */
+  .calculator{ padding:32px 20px 64px; }
+  .calc-grid{ display:grid; grid-template-columns:1fr; gap:24px; }
+  @media (min-width:768px){
+    .calc-grid{ grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+    .calc-results{ position:sticky; top:88px; }
+  }
+  @media (min-width:1025px){
+    .calc-grid{ grid-template-columns:5fr 6fr; }
+  }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow-card);
+    padding:24px;
+  }
+
+  .field-group{ margin-bottom:8px; }
+  .field-group + .field-group{ margin-top:28px; padding-top:24px; border-top:1px solid var(--border); }
+  .group-title{
+    font-size:13px; font-weight:600; text-transform:none;
+    color:var(--text-muted); margin-bottom:16px;
+  }
+
+  .field{ margin-bottom:20px; }
+  .field:last-child{ margin-bottom:0; }
+  .field-label-row{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
+  .field label{ font-size:14px; font-weight:500; color:var(--text); }
+  .field-value{ font-size:14px; font-weight:600; color:var(--accent); white-space:nowrap; }
+  .field-hint{ display:block; margin-top:6px; font-size:12.5px; color:var(--text-muted); min-height:16px; }
+
+  /* Sliders */
+  .slider{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:6px; border-radius:99px; outline:none;
+    background:linear-gradient(to right, var(--accent) var(--range-progress, 50%), var(--surface-2) var(--range-progress, 50%));
+    touch-action:none;
+  }
+  .slider::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:20px; height:20px; border-radius:50%;
+    background:var(--accent); border:3px solid var(--bg);
+    box-shadow:0 0 0 1px var(--border);
+    cursor:pointer; margin-top:0;
+  }
+  .slider::-moz-range-track{ height:6px; border-radius:99px; background:var(--surface-2); }
+  .slider::-moz-range-progress{ height:6px; border-radius:99px; background:var(--accent); }
+  .slider::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:var(--accent);
+    border:3px solid var(--bg); box-shadow:0 0 0 1px var(--border); cursor:pointer;
+  }
+
+  /* Select / number inputs */
+  .select, .text-input{
+    width:100%; font-family:inherit; font-size:14px; color:var(--text);
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--radius-md); padding:11px 12px; min-height:44px;
+    appearance:none; -webkit-appearance:none;
+    transition:box-shadow .15s ease, border-color .15s ease;
+  }
+  .select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239B9BA1'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center; padding-right:32px;
+  }
+  .select:focus, .text-input:focus{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(245,180,23,0.25);
+  }
+
+  /* Segmented control */
+  .segmented{ display:flex; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:4px; gap:4px; }
+  .segmented input{ position:absolute; opacity:0; width:0; height:0; }
+  .segmented-option{
+    flex:1; text-align:center; font-size:13px; font-weight:500;
+    color:var(--text-muted); padding:9px 8px; border-radius:8px; cursor:pointer;
+    transition:background .15s ease, color .15s ease; min-height:36px; display:flex; align-items:center; justify-content:center;
+  }
+  .segmented input:checked + .segmented-option{
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+    box-shadow:0 1px 0 rgba(255,255,255,0.04) inset;
+  }
+  .segmented input:focus-visible + .segmented-option{ box-shadow:0 0 0 3px rgba(245,180,23,0.25); }
+
+  /* ============================================================
+     RESULTS
+     ============================================================ */
+  .calc-results{ display:flex; flex-direction:column; gap:16px; }
+
+  .result-card{ position:relative; overflow:hidden; }
+  .result-label{ font-size:13px; color:var(--text-muted); margin-bottom:8px; }
+  .result-value{ font-size:32px; font-weight:700; letter-spacing:-0.02em; line-height:1.1; }
+  .result-value-danger{ color:var(--danger); }
+  .result-value-success{ color:var(--success); }
+  .result-sub{ font-size:13px; color:var(--text-muted); margin-top:6px; }
+
+  .result-card-primary{ padding-bottom:28px; }
+  .result-card-glow{
+    position:absolute; inset:-40% -20% auto -20%; height:200px;
+    background:radial-gradient(circle, rgba(241,106,106,0.28), transparent 70%);
+    pointer-events:none;
+  }
+  .result-card-primary .result-label,
+  .result-card-primary .result-value,
+  .result-card-primary .result-sub{ position:relative; }
+
+  .chart-wrap{ margin-top:12px; height:220px; }
+
+  .result-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 0; font-size:14px;
+  }
+  .result-row + .result-row{ border-top:1px solid var(--border); }
+  .result-row-label{ color:var(--text-muted); }
+  .result-row-value{ font-weight:600; }
+
+  .result-summary{
+    font-size:13.5px; color:var(--text-muted); text-align:center;
+    padding:4px 8px; line-height:1.5;
+  }
+  .result-summary strong{ color:var(--text); }
+
+  /* ============================================================
+     CONTACT SECTION
+     ============================================================ */
+  .contact-section{ background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:56px 20px; }
+  .contact-inner{ max-width:var(--container-w); margin:0 auto; }
+  .contact-head{ text-align:center; margin-bottom:36px; }
+  .contact-head h2{ font-size:26px; font-weight:700; letter-spacing:-0.02em; }
+  .contact-head p{ color:var(--text-muted); margin-top:8px; font-size:15px; }
+
+  .contact-grid{ display:grid; grid-template-columns:1fr; gap:28px; }
+  @media (min-width:768px){ .contact-grid{ grid-template-columns:1fr 1fr; gap:40px; } }
+
+  .contact-info .company-name{ font-size:15px; font-weight:600; margin-bottom:18px; }
+  .contact-phone{
+    display:flex; align-items:center; gap:10px;
+    font-size:26px; font-weight:700; color:var(--accent); margin-bottom:6px;
+  }
+  .contact-phone svg{ width:22px; height:22px; flex-shrink:0; }
+  .contact-detail{ font-size:14px; color:var(--text-muted); margin-top:10px; }
+  .contact-detail strong{ color:var(--text); font-weight:500; }
+
+  .call-now-btn{ margin-top:20px; }
+  @media (min-width:768px){ .call-now-btn{ display:none; } }
+
+  .contact-form{ background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; }
+  .contact-form .field label{ display:block; margin-bottom:8px; }
+  .form-success{ text-align:center; padding:24px 8px; color:var(--success); font-weight:600; font-size:15px; }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .site-footer{ background:var(--bg); padding:40px 20px 24px; }
+  .footer-inner{ max-width:var(--container-w); margin:0 auto; }
+  .footer-top{
+    display:flex; flex-direction:column; gap:20px;
+    padding-bottom:24px; border-bottom:1px solid var(--border);
+  }
+  @media (min-width:768px){
+    .footer-top{ flex-direction:row; align-items:center; justify-content:space-between; }
+  }
+  .footer-brand{ display:flex; align-items:center; gap:12px; }
+  .footer-tagline{ font-size:13px; color:var(--text-muted); }
+
+  .social-row{ display:flex; gap:10px; }
+  .social-link{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-muted); transition:color .15s ease, border-color .15s ease;
+  }
+  .social-link svg{ width:16px; height:16px; }
+  .social-link:hover{ color:var(--accent); border-color:var(--accent); }
+
+  .footer-bottom{ padding-top:20px; font-size:12.5px; color:var(--text-muted); line-height:1.7; }
+  .footer-legal-links{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:10px; }
+  .footer-legal-links a:hover{ color:var(--accent); }
+  .footer-phone{ color:var(--text-muted); }
+  .footer-copy{ margin-top:10px; }
+
+  @media (min-width:768px){
+    .footer-bottom-row{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#" class="logo-wrap">
+      <!-- TODO: reemplazar por el archivo assets/logo.png del cliente -->
+      <img src="assets/logo.png" alt="Euskania - Sistemas Solares" class="logo" onerror="this.style.display='none'" />
+    </a>
+
+    <nav class="nav" id="mainNav">
+      <a href="#" class="nav-link">Home</a>
+      <a href="#" class="nav-link">Why Euskania</a>
+      <a href="#" class="nav-link">Cases</a>
+      <a href="#calculator" class="nav-link active">Calculator</a>
+      <a href="#contact" class="nav-link">Contacts</a>
+      <a href="#contact" class="btn btn-accent nav-cta" style="display:inline-flex">Request cleaning</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">
+        <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="btn btn-accent nav-cta" style="display:none" type="button" onclick="location.hash='contact'">Request cleaning</button>
+      <button class="burger" id="burgerBtn" aria-label="Abrir menú" aria-expanded="false" type="button">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================================================
+       CALCULATOR
+       ============================================================ -->
+  <section class="calc-hero container">
+    <h1>Calculadora de pérdidas por suciedad en paneles solares</h1>
+    <span class="subtitle">Descubre cuánto dinero estás perdiendo cada año por la suciedad de tus paneles, cómo crecerá esa pérdida, y en cuánto tiempo se paga una limpieza profesional.</span>
+  </section>
+
+  <section class="calculator container" id="calculator">
+    <div class="calc-grid">
+
+      <!-- -------------------- FIELDS -------------------- -->
+      <div class="calc-fields card">
+
+        <div class="field-group">
+          <h3 class="group-title">Sobre tu instalación</h3>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="kwp">Potencia de la instalación</label>
+              <span class="field-value"><span id="kwpValue">5</span> kWp</span>
+            </div>
+            <input type="range" id="kwp" class="slider" min="1" max="500" step="0.5" value="5" />
+          </div>
+
+          <div class="field">
+            <label for="region">Región</label>
+            <select id="region" class="select"></select>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="tilt">Inclinación de los paneles</label>
+              <span class="field-value"><span id="tiltValue">30</span>°</span>
+            </div>
+            <input type="range" id="tilt" class="slider" min="0" max="45" step="1" value="30" />
+          </div>
+
+          <div class="field">
+            <label for="environment">Tipo de entorno</label>
+            <select id="environment" class="select"></select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <h3 class="group-title">Sobre tu tarifa</h3>
+
+          <div class="field">
+            <label>Modo de valorización</label>
+            <div class="segmented">
+              <input type="radio" name="tariffMode" id="modeAutoconsumo" value="autoconsumo" checked />
+              <label for="modeAutoconsumo" class="segmented-option">Autoconsumo</label>
+              <input type="radio" name="tariffMode" id="modeExcedentes" value="excedentes" />
+              <label for="modeExcedentes" class="segmented-option">Venta de excedentes</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="price">Precio de la electricidad</label>
+              <span class="field-value"><span id="priceValue">0,18</span> €/kWh</span>
+            </div>
+            <input type="range" id="price" class="slider" min="0.03" max="0.35" step="0.01" value="0.18" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <h3 class="group-title">Sobre la suciedad</h3>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="suciedadActual">Estado actual de suciedad</label>
+              <span class="field-value" id="suciedadValue">5 / 10</span>
+            </div>
+            <input type="range" id="suciedadActual" class="slider" min="1" max="10" step="1" value="5" />
+            <span class="field-hint" id="suciedadHint"></span>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="perdidaMediaAnual">Pérdida media anual por suciedad</label>
+              <span class="field-value"><span id="perdidaMediaAnualValue">8.0</span> %</span>
+            </div>
+            <input type="range" id="perdidaMediaAnual" class="slider" min="1" max="25" step="0.5" value="8" />
+            <span class="field-hint">Se calcula automáticamente según entorno e inclinación; puedes ajustarla a mano.</span>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="incrementoAnual">Incremento anual de suciedad</label>
+              <span class="field-value"><span id="incrementoAnualValue">1.0</span> %/año</span>
+            </div>
+            <input type="range" id="incrementoAnual" class="slider" min="0" max="3" step="0.1" value="1" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <h3 class="group-title">Sobre la limpieza</h3>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="frecuencia">Frecuencia de limpieza</label>
+              <span class="field-value"><span id="frecuenciaValue">2</span> veces/año</span>
+            </div>
+            <input type="range" id="frecuencia" class="slider" min="1" max="4" step="1" value="2" />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="costePorPanel">Coste por panel</label>
+              <span class="field-value"><span id="costePorPanelValue">10</span> €</span>
+            </div>
+            <input type="range" id="costePorPanel" class="slider" min="5" max="20" step="0.5" value="10" />
+            <span class="field-hint">Referencia en España: 8–12 €/panel; una visita de 20–30 paneles ronda 80–150 €.</span>
+          </div>
+
+          <div class="field">
+            <label for="potenciaPorPanel">Potencia por panel (kWp)</label>
+            <input type="number" id="potenciaPorPanel" class="text-input" min="0.1" step="0.01" value="0.45" />
+          </div>
+        </div>
+      </div>
+
+      <!-- -------------------- RESULTS -------------------- -->
+      <div class="calc-results">
+
+        <div class="card result-card result-card-primary">
+          <div class="result-card-glow"></div>
+          <p class="result-label">Ahora estás perdiendo</p>
+          <p class="result-value result-value-danger" id="lossNowValue">€0</p>
+          <p class="result-sub" id="lossNowEnergy">0 kWh/año</p>
+        </div>
+
+        <div class="card result-card">
+          <p class="result-label">Pérdidas acumuladas si no limpias</p>
+          <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+        </div>
+
+        <div class="card result-card">
+          <p class="result-label">Coste de limpieza para tu caso</p>
+          <div class="result-row">
+            <span class="result-row-label">Por visita (<span id="numPanelesText">0</span> paneles)</span>
+            <span class="result-row-value" id="cleaningOnceValue">€0</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Al año (<span id="frecuenciaText">2</span>x)</span>
+            <span class="result-row-value" id="cleaningAnnualValue">€0</span>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <p class="result-label">Recuperación de la inversión</p>
+          <p class="result-value result-value-success" id="paybackValue">0 meses</p>
+          <p class="result-sub" id="roiValue">Cada 1 € invertido en limpieza te devuelve 0 €/año</p>
+        </div>
+
+        <p class="result-summary" id="summaryLine"></p>
+
+        <a href="#contact" class="btn btn-accent btn-block">Solicitar limpieza</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTACT
+       ============================================================ -->
+  <section class="contact-section" id="contact">
+    <div class="contact-inner">
+      <div class="contact-head">
+        <h2>¿Listo para dejar de perder dinero?</h2>
+        <p>Solicita una limpieza o una valoración gratuita</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info">
+          <p class="company-name">Euskania — Sistemas Solares</p>
+
+          <a href="tel:+34688752210" class="contact-phone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            +34 688 752 210
+          </a>
+
+          <p class="contact-detail"><strong>Email:</strong> <!-- TODO: reemplazar --> info@euskania.es</p>
+          <p class="contact-detail"><strong>Zona de servicio:</strong> <!-- TODO: reemplazar --> País Vasco y alrededores</p>
+
+          <a href="tel:+34688752210" class="btn btn-accent call-now-btn">Llamar ahora</a>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="field">
+            <label for="contactName">Nombre</label>
+            <input type="text" id="contactName" class="text-input" placeholder="Tu nombre" />
+          </div>
+          <div class="field">
+            <label for="contactPhone">Teléfono</label>
+            <input type="tel" id="contactPhone" class="text-input" placeholder="600 000 000" required />
+          </div>
+          <button type="submit" class="btn btn-accent btn-block">Llámame</button>
+          <div class="form-success" id="formSuccess" style="display:none">¡Gracias! Te llamaremos pronto.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="logo-wrap">
+          <img src="assets/logo.png" alt="Euskania - Sistemas Solares" class="logo logo-footer" onerror="this.style.display='none'" />
+        </span>
+        <span class="footer-tagline">Limpieza profesional de paneles solares</span>
+      </div>
+      <div class="social-row">
+        <!-- TODO: reemplazar enlaces reales -->
+        <a href="#" class="social-link" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+        <a href="#" class="social-link" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="#" class="social-link" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A5 5 0 0 1 16 8z"/><rect x="2" y="8" width="4" height="13"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="#" class="social-link" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20l1-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5c0 3 2.5 5.5 5.5 5.5"/></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-legal-links">
+        <a href="#"><!-- TODO: reemplazar -->Aviso legal</a>
+        <a href="#"><!-- TODO: reemplazar -->Política de privacidad</a>
+        <a href="#"><!-- TODO: reemplazar -->Cookies</a>
+      </div>
+      <div class="footer-bottom-row">
+        <span><!-- TODO: reemplazar --> Empresa registrada · CIF: —— · Licencia ——</span>
+        <span class="footer-phone">+34 688 752 210</span>
+      </div>
+      <p class="footer-copy">© 2026 Euskania — Sistemas Solares. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     CONFIG — every editable business constant lives here
+     ============================================================ */
+  const CONFIG = {
+    regions: {
+      sur:      { label: "Sur (Andalucía)",                          specificYield: 1600 },
+      levante:  { label: "Levante / Mediterráneo",                   specificYield: 1550 },
+      centro:   { label: "Centro",                                   specificYield: 1500 },
+      islas:    { label: "Islas (Canarias/Baleares)",                specificYield: 1650 },
+      norte:    { label: "Norte (País Vasco, Galicia, Cantabria)",   specificYield: 1250 },
+    },
+    defaultRegion: "centro",
+
+    environments: {
+      urbana:     { label: "Zona urbana",                  baseLoss: 3  },
+      costa:      { label: "Costa / marino",                baseLoss: 5  },
+      industrial: { label: "Zona industrial",               baseLoss: 7  },
+      campo:      { label: "Campo / agrícola",              baseLoss: 8  },
+      camino:     { label: "Junto a camino de tierra",      baseLoss: 10 },
+      arida:      { label: "Zona árida / polvo intenso",    baseLoss: 15 },
+    },
+    defaultEnvironment: "campo",
+
+    tariffModes: {
+      autoconsumo: { defaultPrice: 0.18 },
+      excedentes:  { defaultPrice: 0.08 },
+    },
+
+    // tramos de inclinación -> factor de autolimpieza por lluvia
+    tiltFactorBands: [
+      { max: 10, factor: 1.4 },
+      { max: 25, factor: 1.1 },
+      { max: 40, factor: 1.0 },
+      { max: Infinity, factor: 0.9 },
+    ],
+
+    // etiquetas descriptivas bajo el slider de suciedad actual (1-10)
+    suciedadLabels: [
+      { max: 3,  text: "Paneles limpios, como tras la lluvia" },
+      { max: 6,  text: "Capa visible de polvo" },
+      { max: 8,  text: "Suciedad notable" },
+      { max: 10, text: "Suciedad densa / excrementos de aves" },
+    ],
+
+    maxCurrentLossMultiplier: 1.6,  // tope: pérdida media x1.6
+    maxCurrentLossCap: 35,          // tope absoluto de pérdida actual (%)
+    maxForecastLossCap: 40,         // tope absoluto en la proyección (%)
+    forecastYears: 10,
+    chartYears: [1, 3, 5, 10],
+
+    floorLossPercent: 1.5,          // suciedad residual justo tras limpiar
+  };
+
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const fmtCurrency = (n) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+  const fmtNumber = (n, decimals = 0) => new Intl.NumberFormat("es-ES", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(n);
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
+  function getTiltFactor(tilt){
+    for (const band of CONFIG.tiltFactorBands){ if (tilt < band.max) return band.factor; }
+    return CONFIG.tiltFactorBands[CONFIG.tiltFactorBands.length - 1].factor;
+  }
+
+  function getSuciedadLabel(value){
+    for (const band of CONFIG.suciedadLabels){ if (value <= band.max) return band.text; }
+    return "";
+  }
+
+  function updateSliderFill(input){
+    const min = parseFloat(input.min), max = parseFloat(input.max), val = parseFloat(input.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    input.style.setProperty("--range-progress", pct + "%");
+  }
+
+  function getCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  /* ============================================================
+     POPULATE SELECTS FROM CONFIG
+     ============================================================ */
+  const regionSelect = $("region");
+  Object.entries(CONFIG.regions).forEach(([key, r]) => {
+    const opt = document.createElement("option");
+    opt.value = key; opt.textContent = r.label;
+    if (key === CONFIG.defaultRegion) opt.selected = true;
+    regionSelect.appendChild(opt);
+  });
+
+  const envSelect = $("environment");
+  Object.entries(CONFIG.environments).forEach(([key, e]) => {
+    const opt = document.createElement("option");
+    opt.value = key; opt.textContent = e.label;
+    if (key === CONFIG.defaultEnvironment) opt.selected = true;
+    envSelect.appendChild(opt);
+  });
+
+  /* ============================================================
+     FIELD REFERENCES
+     ============================================================ */
+  const kwpInput = $("kwp");
+  const tiltInput = $("tilt");
+  const priceInput = $("price");
+  const suciedadInput = $("suciedadActual");
+  const perdidaMediaAnualInput = $("perdidaMediaAnual");
+  const incrementoAnualInput = $("incrementoAnual");
+  const frecuenciaInput = $("frecuencia");
+  const costePorPanelInput = $("costePorPanel");
+  const potenciaPorPanelInput = $("potenciaPorPanel");
+  const tariffRadios = document.getElementsByName("tariffMode");
+
+  const allSliders = [kwpInput, tiltInput, priceInput, suciedadInput, perdidaMediaAnualInput, incrementoAnualInput, frecuenciaInput, costePorPanelInput];
+
+  /* Auto-fill: pérdida media anual = entorno base x factor de inclinación */
+  function autofillPerdidaMediaAnual(){
+    const env = CONFIG.environments[envSelect.value];
+    const factor = getTiltFactor(parseFloat(tiltInput.value));
+    const value = clamp(env.baseLoss * factor, parseFloat(perdidaMediaAnualInput.min), parseFloat(perdidaMediaAnualInput.max));
+    perdidaMediaAnualInput.value = value.toFixed(1);
+    updateSliderFill(perdidaMediaAnualInput);
+  }
+
+  /* Auto-fill: precio según modo de valorización */
+  function autofillPrice(){
+    const mode = document.querySelector('input[name="tariffMode"]:checked').value;
+    priceInput.value = CONFIG.tariffModes[mode].defaultPrice;
+    updateSliderFill(priceInput);
+  }
+
+  /* ============================================================
+     CHART
+     ============================================================ */
+  let forecastChart = null;
+
+  function buildChartTheme(){
+    return {
+      grid: getCssVar("--border"),
+      text: getCssVar("--text-muted"),
+      bar: getCssVar("--danger"),
+      surface: getCssVar("--surface"),
+      border: getCssVar("--border"),
+    };
+  }
+
+  function initChart(labels, data){
+    const theme = buildChartTheme();
+    const ctx = $("forecastChart").getContext("2d");
+    forecastChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [{
+          label: "Pérdidas acumuladas (€)",
+          data,
+          backgroundColor: theme.bar,
+          borderRadius: 6,
+          borderSkipped: false,
+          maxBarThickness: 56,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            borderWidth: 1,
+            titleColor: getCssVar("--text"),
+            bodyColor: getCssVar("--text"),
+            padding: 10,
+            callbacks: {
+              label: (item) => "Acumulado: " + fmtCurrency(item.parsed.y),
+            },
+          },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: theme.text, font: { family: "Poppins", size: 12 } } },
+          y: {
+            grid: { color: theme.grid },
+            ticks: {
+              color: theme.text, font: { family: "Poppins", size: 11 },
+              callback: (v) => fmtCurrency(v),
+            },
+          },
+        },
+      },
+    });
+  }
+
+  function updateChart(labels, data){
+    if (!forecastChart){ initChart(labels, data); return; }
+    const theme = buildChartTheme();
+    forecastChart.data.labels = labels;
+    forecastChart.data.datasets[0].data = data;
+    forecastChart.data.datasets[0].backgroundColor = theme.bar;
+    forecastChart.options.scales.x.ticks.color = theme.text;
+    forecastChart.options.scales.y.ticks.color = theme.text;
+    forecastChart.options.scales.y.grid.color = theme.grid;
+    forecastChart.options.plugins.tooltip.backgroundColor = theme.surface;
+    forecastChart.options.plugins.tooltip.borderColor = theme.border;
+    forecastChart.options.plugins.tooltip.titleColor = getCssVar("--text");
+    forecastChart.options.plugins.tooltip.bodyColor = getCssVar("--text");
+    forecastChart.update();
+  }
+
+  /* ============================================================
+     CORE CALCULATION
+     ============================================================ */
+  function calculate(){
+    const kwp = parseFloat(kwpInput.value);
+    const region = CONFIG.regions[regionSelect.value];
+    const tilt = parseFloat(tiltInput.value);
+    const tiltFactor = getTiltFactor(tilt);
+    const potenciaPorPanel = Math.max(parseFloat(potenciaPorPanelInput.value) || 0.01, 0.01);
+    const numPaneles = Math.max(Math.round(kwp / potenciaPorPanel), 1);
+
+    const price = parseFloat(priceInput.value);
+    const perdidaMediaAnual = parseFloat(perdidaMediaAnualInput.value);
+    const estadoActual = parseFloat(suciedadInput.value);
+    const incrementoAnual = parseFloat(incrementoAnualInput.value);
+    const frecuencia = parseFloat(frecuenciaInput.value);
+    const costePorPanel = parseFloat(costePorPanelInput.value);
+
+    // generación anual (kWh/año)
+    const genAnual = kwp * region.specificYield;
+
+    // pérdida actual (%) ponderada por el estado subjetivo de suciedad
+    const currentLossPercent = Math.min(
+      perdidaMediaAnual * (estadoActual / 5),
+      perdidaMediaAnual * CONFIG.maxCurrentLossMultiplier,
+      CONFIG.maxCurrentLossCap
+    );
+
+    const energiaPerdidaAnual = genAnual * currentLossPercent / 100;
+    const dineroPerdidoAnual = energiaPerdidaAnual * price;
+
+    // proyección a 10 años sin limpieza
+    let acumulado = 0;
+    const forecast = [];
+    for (let n = 1; n <= CONFIG.forecastYears; n++){
+      const lossN = Math.min(currentLossPercent + incrementoAnual * n, CONFIG.maxForecastLossCap);
+      const perdidaN = genAnual * lossN / 100 * price;
+      acumulado += perdidaN;
+      forecast.push({ year: n, lossPercent: lossN, perdida: perdidaN, acumulado });
+    }
+
+    // escenario con limpieza periódica
+    const floor = CONFIG.floorLossPercent;
+    const avgLossLimpio = floor + (perdidaMediaAnual - floor) / (2 * frecuencia);
+    const energiaRecuperada = Math.max(genAnual * (currentLossPercent - avgLossLimpio) / 100, 0);
+    const dineroRecuperado = energiaRecuperada * price; // €/año
+
+    const costeLimpiezaAnual = costePorPanel * numPaneles * frecuencia;
+    const costeLimpiezaUnico = costePorPanel * numPaneles;
+
+    const mesesPayback = dineroRecuperado > 0 ? costeLimpiezaUnico / (dineroRecuperado / 12) : null;
+    const roi = costeLimpiezaAnual > 0 ? dineroRecuperado / costeLimpiezaAnual : 0;
+
+    render({
+      numPaneles, dineroPerdidoAnual, energiaPerdidaAnual, forecast,
+      costeLimpiezaUnico, costeLimpiezaAnual, frecuencia,
+      mesesPayback, roi, dineroRecuperado,
+    });
+  }
+
+  /* ============================================================
+     RENDER
+     ============================================================ */
+  function render(r){
+    // card 1 — pérdida actual
+    $("lossNowValue").textContent = fmtCurrency(r.dineroPerdidoAnual) + "/año";
+    $("lossNowEnergy").textContent = fmtNumber(r.energiaPerdidaAnual) + " kWh/año";
+
+    // chart — sólo los años de referencia (1/3/5/10)
+    const labels = CONFIG.chartYears.map((y) => "Año " + y);
+    const data = CONFIG.chartYears.map((y) => r.forecast[y - 1].acumulado);
+    updateChart(labels, data);
+
+    // card 3 — coste de limpieza
+    $("numPanelesText").textContent = r.numPaneles;
+    $("frecuenciaText").textContent = r.frecuencia;
+    $("cleaningOnceValue").textContent = fmtCurrency(r.costeLimpiezaUnico);
+    $("cleaningAnnualValue").textContent = fmtCurrency(r.costeLimpiezaAnual) + "/año";
+
+    // card 4 — payback
+    if (r.mesesPayback === null){
+      $("paybackValue").textContent = "No aplica";
+      $("roiValue").textContent = "Con tu suciedad actual, la limpieza no genera ahorro recuperable.";
+    } else if (r.mesesPayback < 1){
+      $("paybackValue").textContent = "< 1 mes";
+    } else {
+      $("paybackValue").textContent = fmtNumber(Math.round(r.mesesPayback)) + " meses";
+    }
+    if (r.mesesPayback !== null){
+      $("roiValue").textContent = "Cada 1 € invertido en limpieza te devuelve " + fmtNumber(r.roi, 1) + " €/año";
+    }
+
+    // resumen
+    $("summaryLine").innerHTML = "Limpiando ~" + r.frecuencia + " veces al año recuperas <strong>" + fmtCurrency(r.dineroRecuperado) + "/año</strong>";
+  }
+
+  /* ============================================================
+     EVENTS
+     ============================================================ */
+  function onAnyInput(){
+    allSliders.forEach(updateSliderFill);
+    // valores visibles junto a cada slider
+    $("kwpValue").textContent = fmtNumber(parseFloat(kwpInput.value), kwpInput.value % 1 ? 1 : 0);
+    $("tiltValue").textContent = fmtNumber(parseFloat(tiltInput.value));
+    $("priceValue").textContent = fmtNumber(parseFloat(priceInput.value), 2);
+    $("suciedadValue").textContent = suciedadInput.value + " / 10";
+    $("suciedadHint").textContent = getSuciedadLabel(parseFloat(suciedadInput.value));
+    $("perdidaMediaAnualValue").textContent = fmtNumber(parseFloat(perdidaMediaAnualInput.value), 1);
+    $("incrementoAnualValue").textContent = fmtNumber(parseFloat(incrementoAnualInput.value), 1);
+    $("frecuenciaValue").textContent = frecuenciaInput.value;
+    $("costePorPanelValue").textContent = fmtNumber(parseFloat(costePorPanelInput.value), 1);
+
+    calculate();
+  }
+
+  allSliders.forEach((el) => el.addEventListener("input", onAnyInput));
+  potenciaPorPanelInput.addEventListener("input", onAnyInput);
+  regionSelect.addEventListener("input", onAnyInput);
+
+  envSelect.addEventListener("input", () => { autofillPerdidaMediaAnual(); onAnyInput(); });
+  tiltInput.addEventListener("input", () => { autofillPerdidaMediaAnual(); });
+
+  tariffRadios.forEach((radio) => radio.addEventListener("change", () => { autofillPrice(); onAnyInput(); }));
+
+  /* ============================================================
+     MOBILE NAV
+     ============================================================ */
+  const burgerBtn = $("burgerBtn");
+  const mainNav = $("mainNav");
+  burgerBtn.addEventListener("click", () => {
+    const isOpen = mainNav.classList.toggle("open");
+    burgerBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+  mainNav.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("click", () => mainNav.classList.remove("open"));
+  });
+
+  /* ============================================================
+     THEME TOGGLE
+     ============================================================ */
+  const themeToggle = $("themeToggle");
+  const moonIcon = $("themeIconMoon");
+  const sunIcon = $("themeIconSun");
+
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+    moonIcon.style.display = theme === "dark" ? "block" : "none";
+    sunIcon.style.display = theme === "light" ? "block" : "none";
+    if (forecastChart) updateChart(forecastChart.data.labels, forecastChart.data.datasets[0].data);
+  }
+
+  const savedTheme = localStorage.getItem("euskania-theme") || "dark";
+  applyTheme(savedTheme);
+
+  themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = current === "dark" ? "light" : "dark";
+    localStorage.setItem("euskania-theme", next);
+    applyTheme(next);
+  });
+
+  /* ============================================================
+     CONTACT FORM (sin backend)
+     ============================================================ */
+  $("contactForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.querySelectorAll("#contactForm .field, #contactForm button[type=submit]").forEach((el) => el.style.display = "none");
+    $("formSuccess").style.display = "block";
+  });
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  autofillPerdidaMediaAnual();
+  autofillPrice();
+  onAnyInput();
+})();
+</script>
+</body>
+</html>
