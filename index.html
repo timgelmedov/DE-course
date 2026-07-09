@@ -74,12 +74,15 @@
     display:flex; align-items:center; justify-content:space-between;
     height:64px; position:relative; gap:16px;
   }
-  .logo-wrap{
-    display:inline-flex; align-items:center; padding:4px 8px;
-    background:rgba(255,255,255,0.92); border-radius:8px; flex-shrink:0;
-  }
-  .logo{ height:28px; display:block; }
+  .logo-wrap{ display:inline-flex; align-items:center; flex-shrink:0; }
+  .logo{ height:28px; display:none; }
   .logo.logo-footer{ height:24px; opacity:.75; }
+
+  /* dark theme (default) shows the black logo; light theme shows the light logo */
+  .logo-dark{ display:block; }
+  .logo-light{ display:none; }
+  :root[data-theme="light"] .logo-dark{ display:none; }
+  :root[data-theme="light"] .logo-light{ display:block; }
 
   .nav{
     display:none;
@@ -351,8 +354,8 @@
 <header class="site-header">
   <div class="container header-inner">
     <a href="#" class="logo-wrap">
-      <!-- TODO: reemplazar por el archivo assets/logo.png del cliente -->
-      <img src="assets/logo.png" alt="Euskania - Sistemas Solares" class="logo" onerror="this.style.display='none'" />
+      <img src="assets/logo-dark.png" alt="Euskania - Sistemas Solares" class="logo logo-dark" />
+      <img src="assets/logo-light.png" alt="Euskania - Sistemas Solares" class="logo logo-light" />
     </a>
 
     <nav class="nav" id="mainNav">
@@ -592,7 +595,8 @@
     <div class="footer-top">
       <div class="footer-brand">
         <span class="logo-wrap">
-          <img src="assets/logo.png" alt="Euskania - Sistemas Solares" class="logo logo-footer" onerror="this.style.display='none'" />
+          <img src="assets/logo-dark.png" alt="Euskania - Sistemas Solares" class="logo logo-footer logo-dark" />
+          <img src="assets/logo-light.png" alt="Euskania - Sistemas Solares" class="logo logo-footer logo-light" />
         </span>
         <span class="footer-tagline">Limpieza profesional de paneles solares</span>
       </div>
