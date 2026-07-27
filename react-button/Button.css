@@ -1,0 +1,53 @@
+:root {
+  --color-interactive-default: #2d70ff;
+  --color-stroke-brand: #2d70ff;
+  --color-text-on-brand: #ffffff;
+  --color-text-brand: #2d70ff;
+  --radius-md: 8px;
+  --spacing-10: 10px;
+  --spacing-14: 14px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: "Outfit", sans-serif;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.btn:hover {
+  filter: brightness(1.08);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--medium {
+  padding: var(--spacing-10) var(--spacing-16);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.btn--large {
+  padding: var(--spacing-14) var(--spacing-20);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.btn--primary {
+  background: var(--color-interactive-default);
+  color: var(--color-text-on-brand);
+}
+.btn--secondary {
+  background: transparent;
+  border-color: var(--color-stroke-brand);
+  color: var(--color-text-brand);
+}
