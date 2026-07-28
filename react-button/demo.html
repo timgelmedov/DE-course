@@ -20,9 +20,15 @@
   <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <script type="text/babel">
-    function Button({ label = "Button", size = "Medium", type = "Primary", ...props }) {
+    const SIZE_CLASSES = { Medium: "btn--medium", Large: "btn--large" };
+    const VARIANT_CLASSES = { Primary: "btn--primary", Secondary: "btn--secondary" };
+
+    function Button({ label = "Button", size = "Medium", variant = "Primary", type = "button", className = "", ...props }) {
+      const classes = ["btn", SIZE_CLASSES[size] || SIZE_CLASSES.Medium, VARIANT_CLASSES[variant] || VARIANT_CLASSES.Primary, className]
+        .filter(Boolean)
+        .join(" ");
       return (
-        <button className={`btn btn--${size.toLowerCase()} btn--${type.toLowerCase()}`} {...props}>
+        <button type={type} className={classes} {...props}>
           {label}
         </button>
       );
@@ -33,13 +39,18 @@
         <>
           <h2>Medium</h2>
           <div className="row">
-            <Button size="Medium" type="Primary" />
-            <Button size="Medium" type="Secondary" />
+            <Button size="Medium" variant="Primary" />
+            <Button size="Medium" variant="Secondary" />
           </div>
           <h2>Large</h2>
           <div className="row">
-            <Button size="Large" type="Primary" />
-            <Button size="Large" type="Secondary" />
+            <Button size="Large" variant="Primary" />
+            <Button size="Large" variant="Secondary" />
+          </div>
+          <h2>Disabled</h2>
+          <div className="row">
+            <Button size="Medium" variant="Primary" disabled />
+            <Button size="Medium" variant="Secondary" disabled />
           </div>
         </>
       );

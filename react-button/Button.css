@@ -22,11 +22,19 @@
   white-space: nowrap;
   transition: filter 0.15s ease, transform 0.15s ease;
 }
-.btn:hover {
+.btn:not(:disabled):hover {
   filter: brightness(1.08);
 }
-.btn:active {
+.btn:not(:disabled):active {
   transform: translateY(1px);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-interactive-default);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .btn--medium {
