@@ -1,0 +1,158 @@
+/**
+ * Згенеровано Style Dictionary — не редагувати вручну.
+ * Джерело: tokens.json ← figma-variables.json ← Figma Variables
+ */
+
+:root {
+  --color-pink-100: #fff2f8;
+  --color-pink-200: #fdcae4;
+  --color-pink-300: #fca4d0;
+  --color-pink-400: #f55daf;
+  --color-pink-500: #eb279d;
+  --color-pink-600: #db049a;
+  --color-pink-700: #c400a2;
+  --color-pink-800: #a700a3;
+  --color-pink-900: #770087;
+  --color-neutral-0: #ffffff;
+  --color-neutral-200: #f9fafc;
+  --color-neutral-300: #f4f4f8;
+  --color-neutral-400: #e3e4eb;
+  --color-neutral-500: #cacbd4;
+  --color-neutral-600: #a8a9b2;
+  --color-neutral-700: #717188;
+  --color-neutral-800: #323241;
+  --color-neutral-1000: #000000;
+  --color-green-200: #37ff57;
+  --color-green-300: #29e682;
+  --color-green-400: #02bfb0;
+  --color-green-500: #279e82;
+  --color-red-400: #f34e4e;
+  --color-blue-300: #6d9bff;
+  --color-blue-400: #0083d6;
+  --color-blue-500: #007ea6;
+  --color-purple-400: #bf6dd8;
+  --color-orange-400: #ff995f;
+  --color-yellow-300: #fff500;
+  --color-yellow-500: #ffcd1b;
+  --surface-primary: var(--color-neutral-0);
+  --surface-secondary: var(--color-neutral-400);
+  --surface-contrast: var(--color-neutral-600);
+  --surface-invert: var(--color-neutral-1000);
+  --surface-minimal: var(--color-neutral-200);
+  --surface-heavy-contrast: var(--color-neutral-800);
+  --surface-brand: var(--color-pink-100);
+  --surface-brand-secondary: var(--color-pink-200);
+  --surface-brand-contrast: var(--color-pink-400);
+  --surface-brand-heavy-contrast: var(--color-pink-500);
+  --surface-positive: var(--color-green-300);
+  --surface-negative: var(--color-red-400);
+  --surface-user-orange-1: var(--color-orange-400);
+  --surface-user-purple-1: var(--color-purple-400);
+  --surface-user-blue-1: var(--color-blue-300);
+  --surface-user-blue-2: var(--color-blue-400);
+  --surface-user-blue-3: var(--color-blue-500);
+  --surface-user-green-1: var(--color-green-400);
+  --surface-user-green-2: var(--color-green-500);
+  --surface-compliments-yellow-1: var(--color-yellow-300);
+  --surface-compliments-gold-1: var(--color-yellow-500);
+  --surface-compliments-green-1: var(--color-green-200);
+  --text-primary: var(--color-neutral-1000);
+  --text-secondary: var(--color-neutral-800);
+  --text-contrast: var(--color-neutral-600);
+  --text-invert: var(--color-neutral-0);
+  --text-text-brand: var(--color-neutral-1000);
+  --border-primary: var(--color-neutral-1000);
+  --border-secondary: var(--color-neutral-400);
+  --border-invert: var(--color-neutral-0);
+  --border-brand: var(--surface-brand-contrast);
+  --border-radius-normal: 8px;
+  --border-radius-large: 16px;
+  --border-radius-full: 100px;
+  --icon-primary: var(--color-neutral-1000);
+  --icon-invert: var(--color-neutral-0);
+  --icon-brand: var(--color-neutral-1000);
+  --icon-positive: var(--color-green-300);
+  --components-button-primary: var(--color-pink-300);
+  --components-button-primary-hover: var(--surface-brand-secondary);
+  --components-button-primary-focused: var(--surface-brand-secondary);
+  --components-button-primary-pressed: var(--surface-brand-contrast);
+  --components-button-secondary: var(--surface-primary);
+  --components-button-secondary-hover: var(--surface-secondary);
+  --components-button-secondary-focused: var(--surface-secondary);
+  --components-button-secondary-pressed: var(--surface-contrast);
+  --components-button-all-disabled: var(--color-neutral-800);
+  --spacing-1: 4px;
+  --spacing-2: 6px;
+  --spacing-3: 8px;
+  --spacing-4: 12px;
+  --spacing-5: 16px;
+  --spacing-6: 24px;
+  --spacing-7: 32px;
+  --spacing-8: 40px;
+  --spacing-9: 48px;
+  --spacing-10: 56px;
+  --spacing-11: 64px;
+  --spacing-12: 72px;
+  --spacing-13: 80px;
+  --font-family-title: Space Grotesk;
+  --font-family-body: DM Sans;
+  --font-weight-regular: Regular;
+  --font-weight-medium: Medium;
+  --font-weight-bold: Bold;
+  --font-size-xs: 12px;
+  --font-size-sm: 16px;
+  --font-size-md: 18px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 32px;
+  --font-size-3xl: 40px;
+  --font-size-4xl: 48px;
+  --font-line-height-xs: 16px;
+  --font-line-height-sm: 24px;
+  --font-line-height-md: 32px;
+  --font-line-height-lg: 40px;
+  --font-line-height-xl: 48px;
+  --brand-primary: var(--surface-brand-contrast);
+  --brand-secondary: var(--surface-brand-secondary);
+  --brand-subtle: var(--surface-brand);
+  --brand-strong: var(--surface-brand-heavy-contrast);
+}
+
+[data-theme="dark"] {
+  --surface-primary: var(--color-neutral-1000);
+  --surface-secondary: var(--color-neutral-700);
+  --surface-contrast: var(--color-neutral-500);
+  --surface-invert: var(--color-neutral-0);
+  --surface-minimal: var(--color-neutral-800);
+  --surface-heavy-contrast: var(--color-neutral-400);
+  --surface-brand: var(--color-pink-600);
+  --surface-brand-secondary: var(--color-pink-500);
+  --surface-brand-heavy-contrast: var(--color-pink-300);
+  --text-primary: var(--color-neutral-0);
+  --text-secondary: var(--color-neutral-400);
+  --text-invert: var(--color-neutral-1000);
+  --border-primary: var(--color-pink-800);
+  --border-invert: var(--color-neutral-1000);
+  --icon-primary: var(--color-neutral-0);
+  --icon-invert: var(--color-neutral-1000);
+  --components-button-primary: var(--color-pink-800);
+  --components-button-primary-hover: var(--color-pink-600);
+  --components-button-primary-focused: var(--color-pink-600);
+  --components-button-primary-pressed: var(--color-pink-500);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --font-size-sm: 18px;
+    --font-size-md: 20px;
+    --font-size-lg: 24px;
+    --font-size-xl: 32px;
+    --font-size-2xl: 40px;
+    --font-size-3xl: 56px;
+    --font-size-4xl: 72px;
+    --font-line-height-sm: 28px;
+    --font-line-height-md: 36px;
+    --font-line-height-lg: 48px;
+    --font-line-height-xl: 64px;
+  }
+}

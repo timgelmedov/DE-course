@@ -1,0 +1,26 @@
+{
+  "name": "@de-course/de-course",
+  "version": "1.0.0",
+  "description": "Тестовий репозиторій для курсу Design Engineer.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens": "npm run tokens:export && npm run tokens:build",
+    "tokens:export": "node scripts/figma-to-dtcg.mjs",
+    "tokens:build": "style-dictionary build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timgelmedov/DE-course.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/timgelmedov/DE-course/issues"
+  },
+  "homepage": "https://github.com/timgelmedov/DE-course#readme",
+  "devDependencies": {
+    "style-dictionary": "^5.5.0"
+  }
+}
